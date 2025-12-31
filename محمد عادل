@@ -1,0 +1,1038 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مؤقت إدارة وقت منصات التواصل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .platforms {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .platform {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            width: 170px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .platform:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .platform.active {
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .platform-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .platform-name {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .platform-time {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .account-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .timer-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 0 auto 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        
+        .timer-container h2 span {
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+        
+        .timer-display {
+            font-size: 4rem;
+            margin: 20px 0;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            direction: ltr;
+        }
+        
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .stats {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stats h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .alert {
+            background: rgba(255, 100, 100, 0.3);
+            border: 1px solid rgba(255, 100, 100, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        /* تصميم الروبوت */
+        .robot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .robot {
+            width: 120px;
+            height: 180px;
+            position: relative;
+            animation: bounce 2s infinite;
+        }
+        
+        .robot-head {
+            width: 80px;
+            height: 80px;
+            background: #4a4a4a;
+            border-radius: 40px 40px 20px 20px;
+            margin: 0 auto;
+            position: relative;
+            border: 3px solid #333;
+        }
+        
+        .robot-face {
+            width: 60px;
+            height: 40px;
+            position: absolute;
+            top: 20px;
+            left: 10px;
+        }
+        
+        .robot-eye {
+            width: 15px;
+            height: 15px;
+            background: #00ffea;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            animation: blink 3s infinite;
+        }
+        
+        .robot-eye.left {
+            left: 10px;
+        }
+        
+        .robot-eye.right {
+            right: 10px;
+        }
+        
+        .robot-mouth {
+            width: 30px;
+            height: 10px;
+            background: #ff4d4d;
+            border-radius: 0 0 10px 10px;
+            position: absolute;
+            bottom: 5px;
+            left: 15px;
+            animation: talk 0.5s infinite alternate;
+        }
+        
+        .robot-body {
+            width: 90px;
+            height: 80px;
+            background: #4a4a4a;
+            border-radius: 20px;
+            margin: 0 auto;
+            position: relative;
+            border: 3px solid #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .robot-screen {
+            width: 80px;
+            height: 50px;
+            background: #00a2ff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 5px;
+        }
+        
+        .robot-arm {
+            width: 15px;
+            height: 50px;
+            background: #4a4a4a;
+            position: absolute;
+            top: 10px;
+            border: 2px solid #333;
+        }
+        
+        .robot-arm.left {
+            left: -15px;
+            border-radius: 10px 0 0 10px;
+            transform-origin: top center;
+            animation: wave-left 2s infinite;
+        }
+        
+        .robot-arm.right {
+            right: -15px;
+            border-radius: 0 10px 10px 0;
+            transform-origin: top center;
+            animation: wave-right 2s infinite;
+        }
+        
+        .robot-leg {
+            width: 20px;
+            height: 40px;
+            background: #4a4a4a;
+            position: absolute;
+            top: 75px;
+            border: 2px solid #333;
+        }
+        
+        .robot-leg.left {
+            left: 25px;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .robot-leg.right {
+            right: 25px;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .close-robot {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ff4d4d;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* شريط التقدم للإغلاق التلقائي */
+        .auto-close-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin-top: 8px;
+            overflow: hidden;
+            display: block;
+        }
+        
+        .auto-close-progress {
+            height: 100%;
+            background: #ff4757;
+            width: 100%;
+            border-radius: 5px;
+            transition: width 1s linear;
+        }
+        
+        /* Animations */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        
+        @keyframes talk {
+            0% { height: 5px; }
+            100% { height: 10px; }
+        }
+        
+        @keyframes wave-left {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-30deg); }
+        }
+        
+        @keyframes wave-right {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(30deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .platforms {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .platform {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .timer-display {
+                font-size: 3rem;
+            }
+            
+            .timer-controls {
+                flex-wrap: wrap;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .robot-container {
+                bottom: 10px;
+                right: 10px;
+            }
+            
+            .robot {
+                width: 100px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>مؤقت إدارة وقت منصات التواصل</h1>
+            <p class="subtitle">
+                تتبع وقتك على منصات التواصل الاجتماعي لتجنب إضاعة الوقت – البيانات بتتحفظ تلقائيًا في المتصفح.
+            </p>
+        </header>
+        
+        <div class="platforms">
+            <div class="platform" data-platform="facebook">
+                <div class="account-badge" id="facebook-badge">1</div>
+                <div class="platform-icon">📘</div>
+                <div class="platform-name">فيسبوك</div>
+                <div class="platform-time" id="facebook-time">00:00:00</div>
+                <button class="add-account-btn" data-platform="facebook" style="margin-top: 10px; padding: 8px 15px; font-size: 0.8rem;">إضافة حساب</button>
+            </div>
+            <div class="platform" data-platform="instagram">
+                <div class="account-badge" id="instagram-badge">1</div>
+                <div class="platform-icon">📷</div>
+                <div class="platform-name">إنستجرام</div>
+                <div class="platform-time" id="instagram-time">00:00:00</div>
+                <button class="add-account-btn" data-platform="instagram" style="margin-top: 10px; padding: 8px 15px; font-size: 0.8rem;">إضافة حساب</button>
+            </div>
+            <div class="platform" data-platform="tiktok">
+                <div class="account-badge" id="tiktok-badge">1</div>
+                <div class="platform-icon">🎵</div>
+                <div class="platform-name">تيك توك</div>
+                <div class="platform-time" id="tiktok-time">00:00:00</div>
+                <button class="add-account-btn" data-platform="tiktok" style="margin-top: 10px; padding: 8px 15px; font-size: 0.8rem;">إضافة حساب</button>
+            </div>
+            <div class="platform" data-platform="twitter">
+                <div class="account-badge" id="twitter-badge">1</div>
+                <div class="platform-icon">🐦</div>
+                <div class="platform-name">تويتر / إكس</div>
+                <div class="platform-time" id="twitter-time">00:00:00</div>
+                <button class="add-account-btn" data-platform="twitter" style="margin-top: 10px; padding: 8px 15px; font-size: 0.8rem;">إضافة حساب</button>
+            </div>
+        </div>
+        
+        <div class="timer-container">
+            <h2>
+                المؤقت النشط 
+                <span id="limitLabel">(الحد المسموح للجلسة: 30 دقيقة)</span>
+            </h2>
+            <div class="timer-display" id="timer">00:00:00</div>
+                 <div class="timer-controls">
+                 <button id="startBtn">بدء</button>
+                 <button id="pauseBtn">إيقاف مؤقت</button>
+                 <button id="resetBtn">إعادة تعيين</button>
+                 <button id="setTimeBtn">ضبط الوقت</button>
+                 <button id="testSoundBtn" style="background:#22c55e;">اختبار صوت الإنذار</button>
+            </div>
+            <div class="alert" id="alert">
+                لقد تجاوزت الوقت المحدد على هذه المنصة!
+            </div>
+        </div>
+        
+        <div class="stats">
+            <h2>إحصائيات وقتك</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">إجمالي الوقت (مجموع كل المنصات)</div>
+                    <div class="stat-value" id="total-time">00:00:00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">المنصة الأكثر استخداماً</div>
+                    <div class="stat-value" id="most-used">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">عدد الجلسات</div>
+                    <div class="stat-value" id="sessions-count">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- روبوت التنبيه -->
+    <div class="robot-container" id="robotContainer">
+        <button class="close-robot" id="closeRobot">✕</button>
+        <div class="robot">
+            <div class="robot-head">
+                <div class="robot-face">
+                    <div class="robot-eye left"></div>
+                    <div class="robot-eye right"></div>
+                    <div class="robot-mouth"></div>
+                </div>
+            </div>
+            <div class="robot-body">
+                <div class="robot-screen">
+                    انتهى الوقت!<br>
+                    سيتم الإغلاق خلال <span id="countdown">120</span> ثانية
+                    <div class="auto-close-bar">
+                        <div class="auto-close-progress" id="autoCloseProgress"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="robot-leg left"></div>
+            <div class="robot-leg right"></div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة الحساب -->
+    <div class="modal" id="accountModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">إضافة حساب جديد</h3>
+            <input type="text" id="accountUsername" class="modal-input" placeholder="اسم المستخدم">
+            <input type="password" id="accountPassword" class="modal-input" placeholder="كلمة المرور">
+            <div class="modal-buttons">
+                <button id="saveAccountBtn">حفظ</button>
+                <button id="cancelAccountBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- أصوات الإنذار (ملفاتك المحلية) -->
+    <audio id="alertSound1" preload="auto">
+        <source src="771.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="alertSound2" preload="auto">
+        <source src="mixkit-short-rooster-crowing-2470.wav" type="audio/wav">
+    </audio>
+
+    <script>
+        // مفتاح التخزين
+        const STORAGE_KEY = 'social_timer_v2';
+
+        // عناصر DOM
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const setTimeBtn = document.getElementById('setTimeBtn');
+        const alertDiv = document.getElementById('alert');
+        const platformElements = document.querySelectorAll('.platform');
+        const totalTimeElement = document.getElementById('total-time');
+        const mostUsedElement = document.getElementById('most-used');
+        const sessionsCountElement = document.getElementById('sessions-count');
+        const robotContainer = document.getElementById('robotContainer');
+        const closeRobotBtn = document.getElementById('closeRobot');
+        const accountModal = document.getElementById('accountModal');
+        const accountUsername = document.getElementById('accountUsername');
+        const accountPassword = document.getElementById('accountPassword');
+        const saveAccountBtn = document.getElementById('saveAccountBtn');
+        const cancelAccountBtn = document.getElementById('cancelAccountBtn');
+        const addAccountBtns = document.querySelectorAll('.add-account-btn');
+        const autoCloseProgress = document.getElementById('autoCloseProgress');
+        const countdownElement = document.getElementById('countdown');
+        const limitLabel = document.getElementById('limitLabel');
+
+        const alertSound1 = document.getElementById('alertSound1');
+        const alertSound2 = document.getElementById('alertSound2');
+         // تأكيد إن الصوت شغال بأعلى مستوى
+         if (alertSound1) alertSound1.volume = 1.0;
+         if (alertSound2) alertSound2.volume = 1.0;
+        // متغيرات المؤقت
+        let timerInterval;
+        let seconds = 0;
+        let isRunning = false;
+        let currentPlatform = null;
+        let timeLimit = 30 * 60; // 30 دقيقة افتراضياً
+        let autoCloseInterval;
+        let countdownSeconds = 120; // دقيقتان للإغلاق التلقائي
+
+        // بيانات التطبيق
+        let platformTimes = {
+            facebook: 0,
+            instagram: 0,
+            tiktok: 0,
+            twitter: 0
+        };
+
+        let platformAccounts = {
+            facebook: [],
+            instagram: [],
+            tiktok: [],
+            twitter: []
+        };
+
+        let sessions = 0;
+        let currentEditingPlatform = null;
+
+        // تنسيق وقت (ثواني -> hh:mm:ss)
+        function formatHMS(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            return (
+                hours.toString().padStart(2, '0') + ':' +
+                minutes.toString().padStart(2, '0') + ':' +
+                secs.toString().padStart(2, '0')
+            );
+        }
+
+        // حفظ الحالة في localStorage
+        function saveState() {
+            try {
+                const data = {
+                    timeLimit,
+                    platformTimes,
+                    platformAccounts,
+                    sessions
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('تعذر حفظ البيانات في localStorage:', e);
+            }
+        }
+
+        // تحميل الحالة من localStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    updateTimerDisplay();
+                    updatePlatformTimes();
+                    updateStats();
+                    updateLimitLabel();
+                    // شارات الحسابات
+                    for (const platform in platformAccounts) {
+                        updateAccountBadge(platform);
+                    }
+                    return;
+                }
+
+                const data = JSON.parse(raw);
+
+                if (typeof data.timeLimit === 'number' && data.timeLimit > 0) {
+                    timeLimit = data.timeLimit;
+                }
+
+                if (data.platformTimes && typeof data.platformTimes === 'object') {
+                    platformTimes = { ...platformTimes, ...data.platformTimes };
+                }
+
+                if (data.platformAccounts && typeof data.platformAccounts === 'object') {
+                    for (const key in platformAccounts) {
+                        if (Array.isArray(data.platformAccounts[key])) {
+                            platformAccounts[key] = data.platformAccounts[key];
+                        }
+                    }
+                }
+
+                if (typeof data.sessions === 'number') {
+                    sessions = data.sessions;
+                }
+
+            } catch (e) {
+                console.warn('تعذر قراءة بيانات localStorage:', e);
+            }
+
+            updateTimerDisplay();
+            updatePlatformTimes();
+            updateStats();
+            updateLimitLabel();
+
+            for (const platform in platformAccounts) {
+                updateAccountBadge(platform);
+            }
+        }
+
+        // تحديث نص الحد المسموح
+        function updateLimitLabel() {
+            const minutes = Math.round(timeLimit / 60);
+            limitLabel.textContent = `(الحد المسموح للجلسة: ${minutes} دقيقة)`;
+        }
+
+        // تحديث عرض المؤقت
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatHMS(seconds);
+        }
+
+        // تحديث أوقات المنصات
+        function updatePlatformTimes() {
+            for (const platform in platformTimes) {
+                const time = platformTimes[platform];
+                const el = document.getElementById(`${platform}-time`);
+                if (el) {
+                    el.textContent = formatHMS(time);
+                }
+            }
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            // إجمالي الوقت
+            let totalSeconds = 0;
+            for (const platform in platformTimes) {
+                totalSeconds += platformTimes[platform];
+            }
+
+            totalTimeElement.textContent = formatHMS(totalSeconds);
+
+            // المنصة الأكثر استخداماً
+            let maxTime = 0;
+            let mostUsedPlatform = '-';
+
+            for (const platform in platformTimes) {
+                if (platformTimes[platform] > maxTime) {
+                    maxTime = platformTimes[platform];
+                    mostUsedPlatform = getPlatformName(platform);
+                }
+            }
+
+            mostUsedElement.textContent = (maxTime > 0) ? mostUsedPlatform : '-';
+
+            // عدد الجلسات
+            sessionsCountElement.textContent = sessions.toString();
+
+            // نحفظ الحالة مع كل تحديث إحصائيات
+            saveState();
+        }
+
+        // تشغيل أصوات التنبيه
+      function playAlertSounds() {
+      try {
+        if (alertSound1) {
+            alertSound1.currentTime = 0;
+            const p1 = alertSound1.play();
+            if (p1 && typeof p1.catch === "function") {
+                p1.catch(err => console.log("خطأ في تشغيل الصوت 1:", err));
+            }
+        }
+        if (alertSound2) {
+            alertSound2.currentTime = 0;
+            const p2 = alertSound2.play();
+            if (p2 && typeof p2.catch === "function") {
+                p2.catch(err => console.log("خطأ في تشغيل الصوت 2:", err));
+            }
+        }
+    } catch (e) {
+        console.log('تعذر تشغيل الصوت: ', e);
+    }
+}
+
+        function stopAlertSounds() {
+            [alertSound1, alertSound2].forEach((snd) => {
+                if (!snd) return;
+                snd.pause();
+                snd.currentTime = 0;
+            });
+        }
+
+        // بدء المؤقت
+        function startTimer() {
+            if (isRunning || !currentPlatform) {
+                if (!currentPlatform) {
+                    alert('من فضلك اختر منصة أولاً قبل بدء المؤقت.');
+                }
+                return;
+            }
+
+            isRunning = true;
+            sessions++;
+
+            timerInterval = setInterval(() => {
+                seconds++;
+                platformTimes[currentPlatform]++;
+
+                updateTimerDisplay();
+                updatePlatformTimes();
+                updateStats();
+
+                // التحقق من تجاوز الحد المسموح
+                if (seconds >= timeLimit) {
+                    showAlert();
+                }
+            }, 1000);
+        }
+
+        // إيقاف المؤقت
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            saveState();
+        }
+
+        // إعادة تعيين المؤقت
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            seconds = 0;
+            updateTimerDisplay();
+            hideAlert();
+
+            // إلغاء تفعيل المنصة الحالية
+            if (currentPlatform) {
+                const activeEl = document.querySelector(`.platform[data-platform="${currentPlatform}"]`);
+                if (activeEl) activeEl.classList.remove('active');
+                currentPlatform = null;
+            }
+            saveState();
+        }
+
+        // ضبط الوقت المحدد
+        function setTimeLimit() {
+            const minutes = prompt('حدد الوقت بالدقائق (افتراضي 30 دقيقة):', timeLimit / 60);
+            if (minutes && !isNaN(minutes) && minutes > 0) {
+                timeLimit = parseInt(minutes, 10) * 60;
+                alert(`تم ضبط الوقت المحدد إلى ${minutes} دقيقة`);
+                updateLimitLabel();
+                saveState();
+
+                // لو الوقت الحالي أكبر من الحد الجديد، نقلّمه
+                if (seconds > timeLimit) {
+                    seconds = timeLimit;
+                    updateTimerDisplay();
+                }
+            }
+        }
+
+        // عرض التنبيه والروبوت
+        function showAlert() {
+            // نوقف المؤقت
+            pauseTimer();
+
+            alertDiv.style.display = 'block';
+            robotContainer.style.display = 'block';
+
+            // بدء العد التنازلي للإغلاق التلقائي
+            startAutoCloseCountdown();
+
+            // تشغيل صوت التنبيه
+            playAlertSounds();
+        }
+
+        // إخفاء التنبيه والروبوت
+        function hideAlert() {
+            alertDiv.style.display = 'none';
+            robotContainer.style.display = 'none';
+
+            // إيقاف العد التنازلي للإغلاق التلقائي
+            clearInterval(autoCloseInterval);
+            countdownSeconds = 120;
+            countdownElement.textContent = countdownSeconds;
+            autoCloseProgress.style.width = '100%';
+
+            // إيقاف صوت التنبيه
+            stopAlertSounds();
+        }
+
+        // بدء العد التنازلي للإغلاق التلقائي
+        function startAutoCloseCountdown() {
+            countdownSeconds = 120;
+            countdownElement.textContent = countdownSeconds;
+            autoCloseProgress.style.width = '100%';
+
+            autoCloseInterval = setInterval(() => {
+                countdownSeconds--;
+                countdownElement.textContent = countdownSeconds;
+
+                // تحديث شريط التقدم
+                const progressPercentage = (countdownSeconds / 120) * 100;
+                autoCloseProgress.style.width = `${progressPercentage}%`;
+
+                if (countdownSeconds <= 0) {
+                    clearInterval(autoCloseInterval);
+                    autoClosePlatform();
+                }
+            }, 1000);
+        }
+
+        // إغلاق المنصة تلقائياً
+        function autoClosePlatform() {
+            alert(`تم إغلاق منصة ${getPlatformName(currentPlatform)} تلقائياً!`);
+            resetTimer();
+            hideAlert();
+        }
+
+        // فتح نافذة إضافة الحساب
+        function openAccountModal(platform) {
+            currentEditingPlatform = platform;
+            document.getElementById('modalTitle').textContent = `إضافة حساب ${getPlatformName(platform)}`;
+            accountUsername.value = '';
+            accountPassword.value = '';
+            accountModal.style.display = 'flex';
+        }
+
+        // حفظ الحساب
+        function saveAccount() {
+            const username = accountUsername.value.trim();
+            const password = accountPassword.value.trim();
+
+            if (!username || !password) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            platformAccounts[currentEditingPlatform].push({
+                username: username,
+                password: password
+            });
+
+            // تحديث شارة عدد الحسابات
+            updateAccountBadge(currentEditingPlatform);
+
+            // إغلاق النافذة
+            accountModal.style.display = 'none';
+            alert('تم حفظ الحساب بنجاح!');
+            saveState();
+        }
+
+        // تحديث شارة عدد الحسابات
+        function updateAccountBadge(platform) {
+            const badge = document.getElementById(`${platform}-badge`);
+            const accountCount = platformAccounts[platform].length;
+
+            if (accountCount > 0) {
+                badge.textContent = accountCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // الحصول على اسم المنصة بالعربية
+        function getPlatformName(platform) {
+            const names = {
+                facebook: 'فيسبوك',
+                instagram: 'إنستجرام',
+                tiktok: 'تيك توك',
+                twitter: 'تويتر / إكس'
+            };
+
+            return names[platform] || platform;
+        }
+
+        // اختيار منصة
+        platformElements.forEach(platform => {
+            platform.addEventListener('click', (e) => {
+                // منع النقر على زر إضافة الحساب من تفعيل المنصة
+                if (e.target.classList.contains('add-account-btn')) {
+                    return;
+                }
+
+                const platformName = platform.getAttribute('data-platform');
+
+                // إذا كان المؤقت شغالاً، أوقفه أولاً
+                if (isRunning) {
+                    pauseTimer();
+                }
+
+                // إعادة تعيين المؤقت
+                seconds = 0;
+                updateTimerDisplay();
+                hideAlert();
+
+                // إلغاء تفعيل جميع المنصات
+                platformElements.forEach(p => p.classList.remove('active'));
+
+                // تفعيل المنصة المحددة
+                platform.classList.add('active');
+                currentPlatform = platformName;
+
+                // تحديث العنوان
+                document.querySelector('.timer-container h2').childNodes[0].textContent =
+                    `المؤقت النشط - ${getPlatformName(platformName)} `;
+            });
+        });
+
+        // أحداث الأزرار
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        setTimeBtn.addEventListener('click', setTimeLimit);
+        closeRobotBtn.addEventListener('click', () => {
+            hideAlert();
+        });
+
+        // أحداث إضافة الحسابات
+        addAccountBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const platform = btn.getAttribute('data-platform');
+                openAccountModal(platform);
+            });
+        });
+
+        saveAccountBtn.addEventListener('click', saveAccount);
+        cancelAccountBtn.addEventListener('click', () => {
+            accountModal.style.display = 'none';
+        });
+
+        // إغلاق النافذة عند النقر خارجها
+        accountModal.addEventListener('click', (e) => {
+            if (e.target === accountModal) {
+                accountModal.style.display = 'none';
+            }
+        });
+const testSoundBtn = document.getElementById('testSoundBtn');
+if (testSoundBtn) {
+    testSoundBtn.addEventListener('click', () => {
+        playAlertSounds();
+    });
+}
+        // التهيئة الأولية
+        loadState();
+    </script>
+</body>
+</html>
